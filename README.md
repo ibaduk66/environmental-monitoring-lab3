@@ -12,7 +12,7 @@ Mini environmental monitoring web application for Assignment No. 3.
 
 ## Features
 
-- Interactive Leaflet map with OpenStreetMap tiles
+- Interactive OpenLayers map with OpenStreetMap tiles
 - Live weather data from the Open-Meteo API
 - Lahore, Islamabad, and Murree monitoring locations
 - Temperature-based colored markers

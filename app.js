@@ -5,12 +5,33 @@ const locations = [
 ];
 
 const state = { weather: {}, markers: {} };
-const map = L.map("map", { zoomControl: true }).setView([32.7, 73.6], 7);
+const markerSource = new ol.source.Vector();
+const markerLayer = new ol.layer.Vector({ source: markerSource });
+const map = new ol.Map({
+  target: "map",
+  layers: [
+    new ol.layer.Tile({ source: new ol.source.OSM() }),
+    markerLayer
+  ],
+  view: new ol.View({
+    center: ol.proj.fromLonLat([73.6, 32.7]),
+    zoom: 7
+  })
+});
 
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-}).addTo(map);
+const popupElement = document.getElementById("popup");
+const popupContent = document.getElementById("popupContent");
+const popupOverlay = new ol.Overlay({
+  element: popupElement,
+  autoPan: { animation: { duration: 250 } },
+  offset: [0, -14],
+  positioning: "bottom-center"
+});
+map.addOverlay(popupOverlay);
+
+document.getElementById("popupCloser").addEventListener("click", () => {
+  popupOverlay.setPosition(undefined);
+});
 
 function temperatureColor(temperature) {
   if (temperature < 20) return "#377ed5";
@@ -18,23 +39,19 @@ function temperatureColor(temperature) {
   return "#f2ad34";
 }
 
-function markerIcon(color) {
-  return L.divIcon({
-    className: "weather-marker",
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
-    popupAnchor: [0, -18],
-    html: ""
+function markerStyle(color) {
+  return new ol.style.Style({
+    image: new ol.style.Circle({
+      radius: 12,
+      fill: new ol.style.Fill({ color }),
+      stroke: new ol.style.Stroke({ color: "#ffffff", width: 3 })
+    })
   });
 }
 
-function setMarkerColor(marker, color) {
-  const element = marker.getElement();
-  if (element) element.style.backgroundColor = color;
-}
-
-function weatherPopup(location, weather) {
-  return `
+function showWeatherPopup(location) {
+  const weather = state.weather[location.name];
+  popupContent.innerHTML = `
     <h3 class="popup-title">${location.name}</h3>
     <div class="popup-grid">
       <div class="popup-temp">${Math.round(weather.temperature)}°C</div>
@@ -42,6 +59,7 @@ function weatherPopup(location, weather) {
       <div><span class="popup-label">Wind</span><br><strong>${weather.windSpeed} km/h</strong></div>
     </div>
   `;
+  popupOverlay.setPosition(ol.proj.fromLonLat([location.lon, location.lat]));
 }
 
 function renderLocationCards() {
@@ -83,9 +101,25 @@ function focusLocation(location) {
   document.querySelectorAll(".location-card").forEach((card) => {
     card.classList.toggle("active", card.dataset.location === location.name);
   });
-  map.flyTo([location.lat, location.lon], 10, { duration: 0.8 });
-  state.markers[location.name].openPopup();
+  map.getView().animate({
+    center: ol.proj.fromLonLat([location.lon, location.lat]),
+    zoom: 10,
+    duration: 800
+  });
+  showWeatherPopup(location);
 }
+
+map.on("singleclick", (event) => {
+  const feature = map.forEachFeatureAtPixel(event.pixel, (item) => item);
+  const locationName = feature?.get("locationName");
+  const location = locations.find((item) => item.name === locationName);
+
+  if (location) {
+    focusLocation(location);
+  } else {
+    popupOverlay.setPosition(undefined);
+  }
+});
 
 async function fetchWeather(location) {
   const params = new URLSearchParams({
@@ -124,16 +158,15 @@ async function loadWeather() {
       const color = temperatureColor(weather.temperature);
 
       if (state.markers[location.name]) {
-        state.markers[location.name].setIcon(markerIcon(color));
-        setMarkerColor(state.markers[location.name], color);
-        state.markers[location.name].setPopupContent(weatherPopup(location, weather));
+        state.markers[location.name].setStyle(markerStyle(color));
       } else {
-        const marker = L.marker([location.lat, location.lon], { icon: markerIcon(color) })
-          .addTo(map)
-          .bindPopup(weatherPopup(location, weather));
+        const marker = new ol.Feature({
+          geometry: new ol.geom.Point(ol.proj.fromLonLat([location.lon, location.lat])),
+          locationName: location.name
+        });
+        marker.setStyle(markerStyle(color));
+        markerSource.addFeature(marker);
         state.markers[location.name] = marker;
-        marker.on("add", () => setMarkerColor(marker, color));
-        setMarkerColor(marker, color);
       }
     });
 
