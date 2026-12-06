@@ -6,6 +6,10 @@ Mini environmental monitoring web application for Assignment No. 3.
 **Registration No.:** FA23-BRG-029  
 **Repository:** https://github.com/ibaduk66/environmental-monitoring-lab3
 
+## Application Preview
+
+![Environmental Monitoring Web GIS screenshot](application-screenshot.png)
+
 ## Features
 
 - Interactive Leaflet map with OpenStreetMap tiles
