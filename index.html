@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Environmental Monitoring Web GIS</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>
+        </span>
+        <div>
+          <h1>Environmental Monitoring</h1>
+          <p>Current weather across selected locations</p>
+        </div>
+      </div>
+      <button id="refreshButton" class="refresh-button" type="button" title="Refresh weather data">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 1 0-2.34 5.66M20 11V5m0 6h-6"/></svg>
+        Refresh
+      </button>
+    </header>
+
+    <section class="dashboard">
+      <aside class="location-panel">
+        <div class="panel-heading">
+          <h2>Monitoring Locations</h2>
+          <span id="locationCount" class="count-badge">3</span>
+        </div>
+        <div id="locationList" class="location-list"></div>
+        <div class="legend">
+          <h3>Temperature</h3>
+          <div class="legend-row">
+            <span><i class="dot cool"></i> &lt; 20°C</span>
+            <span><i class="dot mild"></i> 20–30°C</span>
+            <span><i class="dot warm"></i> &gt; 30°C</span>
+          </div>
+        </div>
+      </aside>
+
+      <section class="map-card">
+        <div id="map" aria-label="Interactive map of monitoring locations"></div>
+        <div id="status" class="status" role="status">Loading weather data...</div>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <span id="updatedTime">Last updated: --</span>
+      <span class="api-note">Data source: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo API</a></span>
+    </footer>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
